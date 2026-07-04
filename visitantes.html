@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visitantes · Cadastro de Visitantes</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/store.js"></script>
+  <script>if (!CV.Auth.isAuthenticated()) window.location.replace("index.html");</script>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+  <div id="app-shell" data-page="visitantes"></div>
+
+  <main id="page-content" class="lg:pl-64">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Visitantes</h1>
+          <p class="mt-1 text-sm text-slate-500">Lista completa de visitantes cadastrados.</p>
+        </div>
+        <a href="novo-visitante.html"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo visitante
+        </a>
+      </div>
+
+      <!-- Filtros -->
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search" type="text" placeholder="Buscar por nome, CPF ou RG…"
+            class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30" />
+        </div>
+        <select id="status-filter"
+          class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30">
+          <option value="">Todos os status</option>
+          <option value="aprovado">Aprovados</option>
+          <option value="pendente">Pendentes</option>
+          <option value="recusado">Recusados</option>
+        </select>
+      </div>
+
+      <!-- Tabela (desktop) -->
+      <div class="mt-6 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th class="px-5 py-3 font-medium">Visitante</th>
+              <th class="px-5 py-3 font-medium">Documentos</th>
+              <th class="px-5 py-3 font-medium">Vínculo</th>
+              <th class="px-5 py-3 font-medium">Cadastro</th>
+              <th class="px-5 py-3 font-medium">Status</th>
+              <th class="px-5 py-3 font-medium text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Cards (mobile) -->
+      <div id="card-list" class="mt-6 space-y-3 md:hidden"></div>
+
+      <!-- Estado vazio -->
+      <div id="empty-state" class="mt-6 hidden rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <p class="text-sm font-medium text-slate-700">Nenhum visitante encontrado</p>
+        <p class="mt-1 text-sm text-slate-500">Ajuste os filtros ou cadastre um novo visitante.</p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal de detalhes -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" data-close></div>
+    <div class="relative w-full max-w-lg rounded-2xl bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <h3 class="text-base font-semibold text-slate-900">Detalhes do visitante</h3>
+        <button data-close class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="detail-body" class="max-h-[70vh] overflow-y-auto px-6 py-5"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    const tbody = document.getElementById("table-body");
+    const cardList = document.getElementById("card-list");
+    const emptyState = document.getElementById("empty-state");
+    const searchInput = document.getElementById("search");
+    const statusFilter = document.getElementById("status-filter");
+
+    function statusBadge(status) {
+      const map = {
+        aprovado: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+        pendente: "bg-amber-50 text-amber-700 ring-amber-200",
+        recusado: "bg-red-50 text-red-700 ring-red-200",
+      };
+      return `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${map[status] || ""}">${CV.Util.statusLabel(status)}</span>`;
+    }
+
+    function docPill(present, label) {
+      return present
+        ? `<span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700" title="${label} enviado">
+             <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>${label}</span>`
+        : `<span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-400" title="${label} ausente">${label}</span>`;
+    }
+
+    function getFiltered() {
+      const q = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      return CV.Visitors.all().filter((v) => {
+        const matchesQ =
+          !q ||
+          v.nome.toLowerCase().includes(q) ||
+          (v.cpf || "").toLowerCase().includes(q) ||
+          (v.rg || "").toLowerCase().includes(q);
+        const matchesStatus = !status || v.status === status;
+        return matchesQ && matchesStatus;
+      });
+    }
+
+    function render() {
+      const list = getFiltered();
+
+      if (list.length === 0) {
+        tbody.innerHTML = "";
+        cardList.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      tbody.innerHTML = list.map((v) => `
+        <tr class="transition hover:bg-slate-50">
+          <td class="px-5 py-3">
+            <div class="flex items-center gap-3">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">${CV.Util.initials(v.nome)}</span>
+              <div>
+                <p class="font-medium text-slate-900">${v.nome}</p>
+                <p class="text-xs text-slate-500">CPF ${v.cpf} · RG ${v.rg}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-5 py-3">
+            <div class="flex flex-wrap gap-1">
+              ${docPill(!!v.antecedentes, "Antecedentes")}
+              ${docPill(!!v.foto, "Foto 3x4")}
+              ${docPill(!!v.vinculo, "Vínculo")}
+              ${docPill(!!v.endereco, "Endereço")}
+            </div>
+          </td>
+          <td class="px-5 py-3 text-slate-600">${CV.Util.vinculoLabel(v.vinculoTipo)}</td>
+          <td class="px-5 py-3 text-slate-600">${CV.Util.formatDate(v.criadoEm)}</td>
+          <td class="px-5 py-3">${statusBadge(v.status)}</td>
+          <td class="px-5 py-3">
+            <div class="flex items-center justify-end gap-1">
+              <button data-view="${v.id}" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-brand-50 hover:text-brand-600" title="Ver detalhes">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button data-del="${v.id}" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600" title="Excluir">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>`).join("");
+
+      cardList.innerHTML = list.map((v) => `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">${CV.Util.initials(v.nome)}</span>
+              <div>
+                <p class="font-medium text-slate-900">${v.nome}</p>
+                <p class="text-xs text-slate-500">CPF ${v.cpf}</p>
+              </div>
+            </div>
+            ${statusBadge(v.status)}
+          </div>
+          <div class="mt-3 flex flex-wrap gap-1">
+            ${docPill(!!v.antecedentes, "Antecedentes")}
+            ${docPill(!!v.foto, "Foto 3x4")}
+            ${docPill(!!v.vinculo, "Vínculo")}
+            ${docPill(!!v.endereco, "Endereço")}
+          </div>
+          <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+            <span class="text-xs text-slate-500">${CV.Util.vinculoLabel(v.vinculoTipo)} · ${CV.Util.formatDate(v.criadoEm)}</span>
+            <div class="flex gap-1">
+              <button data-view="${v.id}" class="rounded-lg px-2 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50">Ver</button>
+              <button data-del="${v.id}" class="rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50">Excluir</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    /* -------------------------- Modal de detalhes -------------------------- */
+    const modal = document.getElementById("detail-modal");
+    const detailBody = document.getElementById("detail-body");
+
+    function openModal(id) {
+      const v = CV.Visitors.get(id);
+      if (!v) return;
+      const docRow = (label, file) => `
+        <div class="flex items-center justify-between py-2">
+          <span class="text-sm text-slate-500">${label}</span>
+          ${file
+            ? `<span class="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>${file.name || "Enviado"}</span>`
+            : `<span class="text-sm text-slate-400">Não enviado</span>`}
+        </div>`;
+
+      const info = (label, value) => `
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-400">${label}</dt>
+          <dd class="mt-0.5 text-sm font-medium text-slate-900">${value}</dd>
+        </div>`;
+
+      detailBody.innerHTML = `
+        <div class="flex items-center gap-4">
+          <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-100 text-lg font-semibold text-brand-700">${CV.Util.initials(v.nome)}</span>
+          <div>
+            <p class="text-lg font-semibold text-slate-900">${v.nome}</p>
+            <div class="mt-1">${statusBadge(v.status)}</div>
+          </div>
+        </div>
+
+        <dl class="mt-6 grid grid-cols-2 gap-4">
+          ${info("RG", v.rg)}
+          ${info("CPF", v.cpf)}
+          ${info("Comprovante de vínculo", CV.Util.vinculoLabel(v.vinculoTipo))}
+          ${info("Cadastrado em", CV.Util.formatDate(v.criadoEm))}
+        </dl>
+
+        <div class="mt-6">
+          <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Documentos</h4>
+          <div class="mt-1 divide-y divide-slate-100">
+            ${docRow("Antecedentes criminais (estadual)", v.antecedentes)}
+            ${docRow("Foto 3x4", v.foto)}
+            ${docRow("Comprovante de vínculo", v.vinculo)}
+            ${docRow("Comprovante de endereço", v.endereco)}
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+          <button data-status="aprovado" data-id="${v.id}" class="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">Aprovar</button>
+          <button data-status="recusado" data-id="${v.id}" class="flex-1 rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Recusar</button>
+          <button data-status="pendente" data-id="${v.id}" class="flex-1 rounded-xl bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">Pendente</button>
+        </div>`;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // Delegação de eventos
+    document.body.addEventListener("click", (e) => {
+      const view = e.target.closest("[data-view]");
+      const del = e.target.closest("[data-del]");
+      const setStatus = e.target.closest("[data-status]");
+      const close = e.target.closest("[data-close]");
+
+      if (view) openModal(view.getAttribute("data-view"));
+      if (close) closeModal();
+      if (del) {
+        const id = del.getAttribute("data-del");
+        const v = CV.Visitors.get(id);
+        if (v && confirm(`Excluir o cadastro de ${v.nome}?`)) {
+          CV.Visitors.remove(id);
+          render();
+        }
+      }
+      if (setStatus) {
+        CV.Visitors.setStatus(setStatus.getAttribute("data-id"), setStatus.getAttribute("data-status"));
+        closeModal();
+        render();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    searchInput.addEventListener("input", render);
+    statusFilter.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

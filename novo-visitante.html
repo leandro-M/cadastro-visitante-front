@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Novo visitante · Cadastro de Visitantes</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/store.js"></script>
+  <script>if (!CV.Auth.isAuthenticated()) window.location.replace("index.html");</script>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+  <div id="app-shell" data-page="novo"></div>
+
+  <main id="page-content" class="lg:pl-64">
+    <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-10">
+
+      <nav class="mb-4 flex items-center gap-1.5 text-sm text-slate-500">
+        <a href="visitantes.html" class="hover:text-slate-700">Visitantes</a>
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="font-medium text-slate-700">Novo visitante</span>
+      </nav>
+
+      <h1 class="text-2xl font-bold text-slate-900">Novo visitante</h1>
+      <p class="mt-1 text-sm text-slate-500">Preencha os dados e anexe a documentação necessária.</p>
+
+      <form id="visitor-form" class="mt-8 space-y-6" novalidate>
+
+        <!-- Dados pessoais -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 class="text-sm font-semibold text-slate-900">Dados pessoais</h2>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="nome" class="mb-1.5 block text-sm font-medium text-slate-700">Nome completo <span class="text-red-500">*</span></label>
+              <input id="nome" name="nome" type="text" required placeholder="Ex.: João da Silva Santos"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30" />
+              <p class="mt-1 hidden text-xs text-red-600" data-error="nome">Informe o nome completo.</p>
+            </div>
+            <div>
+              <label for="rg" class="mb-1.5 block text-sm font-medium text-slate-700">RG <span class="text-red-500">*</span></label>
+              <input id="rg" name="rg" type="text" inputmode="numeric" required placeholder="00.000.000-0"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30" />
+              <p class="mt-1 hidden text-xs text-red-600" data-error="rg">Informe o RG.</p>
+            </div>
+            <div>
+              <label for="cpf" class="mb-1.5 block text-sm font-medium text-slate-700">CPF <span class="text-red-500">*</span></label>
+              <input id="cpf" name="cpf" type="text" inputmode="numeric" required placeholder="000.000.000-00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30" />
+              <p class="mt-1 hidden text-xs text-red-600" data-error="cpf">Informe um CPF válido (11 dígitos).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vínculo -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 class="text-sm font-semibold text-slate-900">Comprovante de vínculo</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Selecione o tipo de vínculo e anexe o documento correspondente.</p>
+          <div class="mt-4">
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">Tipo de vínculo <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:ring-1 has-[:checked]:ring-brand-500">
+                <input type="radio" name="vinculoTipo" value="uniao_estavel" class="text-brand-600 focus:ring-brand-500" />
+                <span class="text-slate-700">União estável</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:ring-1 has-[:checked]:ring-brand-500">
+                <input type="radio" name="vinculoTipo" value="casamento" class="text-brand-600 focus:ring-brand-500" />
+                <span class="text-slate-700">Casamento</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:ring-1 has-[:checked]:ring-brand-500">
+                <input type="radio" name="vinculoTipo" value="nascimento" class="text-brand-600 focus:ring-brand-500" />
+                <span class="text-slate-700">Nascimento</span>
+              </label>
+            </div>
+            <p class="mt-1.5 hidden text-xs text-red-600" data-error="vinculoTipo">Selecione o tipo de vínculo.</p>
+          </div>
+        </section>
+
+        <!-- Documentos -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 class="text-sm font-semibold text-slate-900">Documentação</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Anexe os arquivos exigidos (PDF, JPG ou PNG).</p>
+          <div id="uploads" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+        </section>
+
+        <!-- Ações -->
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <a href="visitantes.html"
+            class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            Cancelar
+          </a>
+          <button type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Salvar cadastro
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Toast de sucesso -->
+  <div id="toast" class="fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2">
+    <div class="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg">
+      <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Visitante cadastrado com sucesso!
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    /* ------------------------- Campos de upload ------------------------- */
+    // Cada documento vira um "dropzone" com estado de arquivo selecionado.
+    const UPLOADS = [
+      { key: "antecedentes", label: "Antecedentes criminais (estadual)", required: true, accept: ".pdf,.jpg,.jpeg,.png" },
+      { key: "foto", label: "Foto 3x4", required: true, accept: ".jpg,.jpeg,.png", hint: "JPG ou PNG" },
+      { key: "vinculo", label: "Comprovante de vínculo", required: true, accept: ".pdf,.jpg,.jpeg,.png", hint: "Conforme o tipo selecionado" },
+      { key: "endereco", label: "Comprovante de endereço", required: true, accept: ".pdf,.jpg,.jpeg,.png", hint: "No nome do interessado" },
+    ];
+
+    // Guarda os arquivos selecionados (apenas metadados, mock).
+    const selectedFiles = {};
+
+    const uploadsEl = document.getElementById("uploads");
+    uploadsEl.innerHTML = UPLOADS.map((u) => `
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-slate-700">
+          ${u.label} ${u.required ? '<span class="text-red-500">*</span>' : ""}
+        </label>
+        <label for="file-${u.key}"
+          data-drop="${u.key}"
+          class="group flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center transition hover:border-brand-400 hover:bg-brand-50/50">
+          <svg class="h-6 w-6 text-slate-400 transition group-hover:text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span data-filename="${u.key}" class="text-xs font-medium text-slate-600">Clique para enviar</span>
+          <span class="text-[11px] text-slate-400">${u.hint || "PDF, JPG ou PNG"}</span>
+        </label>
+        <input id="file-${u.key}" type="file" accept="${u.accept}" class="hidden" data-file="${u.key}" />
+        <p class="mt-1 hidden text-xs text-red-600" data-error="${u.key}">Anexe este documento.</p>
+      </div>`).join("");
+
+    // Reage à seleção de arquivo, atualizando o rótulo do dropzone.
+    uploadsEl.querySelectorAll("[data-file]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const key = input.getAttribute("data-file");
+        const file = input.files[0];
+        const nameEl = uploadsEl.querySelector(`[data-filename="${key}"]`);
+        const drop = uploadsEl.querySelector(`[data-drop="${key}"]`);
+        if (file) {
+          selectedFiles[key] = { name: file.name, size: file.size, type: file.type };
+          nameEl.textContent = file.name;
+          nameEl.classList.remove("text-slate-600");
+          nameEl.classList.add("text-brand-700");
+          drop.classList.add("border-brand-400", "bg-brand-50/60");
+          clearError(key);
+        } else {
+          delete selectedFiles[key];
+          nameEl.textContent = "Clique para enviar";
+        }
+      });
+    });
+
+    /* ---------------------------- Máscaras ---------------------------- */
+    const cpfInput = document.getElementById("cpf");
+    const rgInput = document.getElementById("rg");
+    cpfInput.addEventListener("input", () => { cpfInput.value = CV.Util.maskCPF(cpfInput.value); });
+    rgInput.addEventListener("input", () => { rgInput.value = CV.Util.maskRG(rgInput.value); });
+
+    /* --------------------------- Validação ---------------------------- */
+    const form = document.getElementById("visitor-form");
+
+    function showError(key) {
+      const el = form.querySelector(`[data-error="${key}"]`);
+      if (el) el.classList.remove("hidden");
+      const field = form.querySelector(`[name="${key}"]`);
+      if (field && field.classList) field.classList.add("border-red-400", "ring-2", "ring-red-500/20");
+    }
+    function clearError(key) {
+      const el = form.querySelector(`[data-error="${key}"]`);
+      if (el) el.classList.add("hidden");
+      const field = form.querySelector(`[name="${key}"]`);
+      if (field && field.classList) field.classList.remove("border-red-400", "ring-2", "ring-red-500/20");
+    }
+
+    ["nome", "rg", "cpf"].forEach((k) => {
+      form.querySelector(`#${k}`).addEventListener("input", () => clearError(k));
+    });
+    form.querySelectorAll('[name="vinculoTipo"]').forEach((r) =>
+      r.addEventListener("change", () => clearError("vinculoTipo"))
+    );
+
+    function validate() {
+      let ok = true;
+      const nome = form.nome.value.trim();
+      const rg = form.rg.value.trim();
+      const cpf = form.cpf.value.replace(/\D/g, "");
+      const vinculoTipo = (form.querySelector('[name="vinculoTipo"]:checked') || {}).value;
+
+      if (!nome) { showError("nome"); ok = false; }
+      if (!rg) { showError("rg"); ok = false; }
+      if (cpf.length !== 11) { showError("cpf"); ok = false; }
+      if (!vinculoTipo) { showError("vinculoTipo"); ok = false; }
+
+      UPLOADS.forEach((u) => {
+        if (u.required && !selectedFiles[u.key]) { showError(u.key); ok = false; }
+      });
+      return ok;
+    }
+
+    const toast = document.getElementById("toast");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validate()) {
+        // Rola até o primeiro erro visível.
+        const firstErr = form.querySelector('[data-error]:not(.hidden)');
+        if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      CV.Visitors.add({
+        nome: form.nome.value.trim(),
+        rg: form.rg.value.trim(),
+        cpf: form.cpf.value.trim(),
+        vinculoTipo: form.querySelector('[name="vinculoTipo"]:checked').value,
+        antecedentes: selectedFiles.antecedentes || null,
+        foto: selectedFiles.foto || null,
+        vinculo: selectedFiles.vinculo || null,
+        endereco: selectedFiles.endereco || null,
+      });
+
+      toast.classList.remove("hidden");
+      setTimeout(() => window.location.replace("visitantes.html"), 1100);
+    });
+  </script>
+</body>
+</html>

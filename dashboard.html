@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard · Cadastro de Visitantes</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/store.js"></script>
+  <script>if (!CV.Auth.isAuthenticated()) window.location.replace("index.html");</script>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+  <div id="app-shell" data-page="dashboard"></div>
+
+  <main id="page-content" class="lg:pl-64">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <p class="mt-1 text-sm text-slate-500">Visão geral dos cadastros de visitantes.</p>
+        </div>
+        <a href="novo-visitante.html"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo visitante
+        </a>
+      </div>
+
+      <!-- Cards de estatísticas -->
+      <div id="stats" class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+
+      <!-- Últimos cadastros -->
+      <div class="mt-8 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <h2 class="text-sm font-semibold text-slate-900">Cadastros recentes</h2>
+          <a href="visitantes.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">Ver todos</a>
+        </div>
+        <div id="recent" class="divide-y divide-slate-100"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    const stats = CV.Visitors.stats();
+
+    const cards = [
+      { label: "Total de visitantes", value: stats.total, accent: "bg-brand-50 text-brand-700", ring: "ring-brand-100",
+        icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
+      { label: "Aprovados", value: stats.aprovado, accent: "bg-emerald-50 text-emerald-700", ring: "ring-emerald-100",
+        icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' },
+      { label: "Pendentes", value: stats.pendente, accent: "bg-amber-50 text-amber-700", ring: "ring-amber-100",
+        icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+      { label: "Recusados", value: stats.recusado, accent: "bg-red-50 text-red-700", ring: "ring-red-100",
+        icon: '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>' },
+    ];
+
+    document.getElementById("stats").innerHTML = cards.map((c) => `
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="grid h-11 w-11 place-items-center rounded-xl ring-1 ${c.accent} ${c.ring}">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
+          </span>
+        </div>
+        <p class="mt-4 text-3xl font-bold text-slate-900">${c.value}</p>
+        <p class="mt-1 text-sm text-slate-500">${c.label}</p>
+      </div>`).join("");
+
+    // Badge de status reutilizável
+    function statusBadge(status) {
+      const map = {
+        aprovado: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+        pendente: "bg-amber-50 text-amber-700 ring-amber-200",
+        recusado: "bg-red-50 text-red-700 ring-red-200",
+      };
+      return `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${map[status] || ""}">${CV.Util.statusLabel(status)}</span>`;
+    }
+
+    const recent = CV.Visitors.all().slice(0, 5);
+    const recentEl = document.getElementById("recent");
+    if (recent.length === 0) {
+      recentEl.innerHTML = `<p class="px-5 py-8 text-center text-sm text-slate-500">Nenhum visitante cadastrado ainda.</p>`;
+    } else {
+      recentEl.innerHTML = recent.map((v) => `
+        <a href="visitantes.html" class="flex items-center gap-4 px-5 py-3.5 transition hover:bg-slate-50">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">${CV.Util.initials(v.nome)}</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-slate-900">${v.nome}</p>
+            <p class="truncate text-xs text-slate-500">CPF ${v.cpf} · ${CV.Util.vinculoLabel(v.vinculoTipo)}</p>
+          </div>
+          <span class="hidden text-xs text-slate-400 sm:block">${CV.Util.formatDate(v.criadoEm)}</span>
+          ${statusBadge(v.status)}
+        </a>`).join("");
+    }
+  </script>
+</body>
+</html>

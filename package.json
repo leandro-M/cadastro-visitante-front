@@ -1,0 +1,16 @@
+{
+  "name": "cadastro-visitante-front",
+  "version": "1.0.0",
+  "description": "Sistema de cadastro e controle de visitantes (HTML + TailwindCSS + JS puro, dados mock em localStorage).",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./assets/css/input.css -o ./assets/css/tailwind.css --minify",
+    "watch": "tailwindcss -i ./assets/css/input.css -o ./assets/css/tailwind.css --watch",
+    "start": "npx http-server -p 8000 -c-1 ."
+  },
+  "keywords": ["visitantes", "cadastro", "tailwindcss"],
+  "license": "MIT",
+  "devDependencies": {
+    "tailwindcss": "^3.4.16"
+  }
+}
